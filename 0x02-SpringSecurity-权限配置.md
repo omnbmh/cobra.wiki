@@ -30,4 +30,8 @@ public class HelloController {
 | root | admin |
 | testuser | testuser |
 
+1. 还是从表结构开始 创建表 sys_role 角色表 sys_user_role 用户角色关系表
+数据库结构图
+
+2. 使用 mybatis 生成 entity mapper
 
