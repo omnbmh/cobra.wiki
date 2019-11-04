@@ -1,4 +1,4 @@
-## 最基本的实现
+## 最基本的默认用户实现
 
 先使用最简单的方式 来试一下SpringSecurity的魅力
 
@@ -52,7 +52,7 @@ spring.security.user.roles=admin
 
 ## 基于内存用户的认证
 
-可以继承 WebSecurityConfigurerAdapter 来进行自定义的认证配置 
+1. 继承 WebSecurityConfigurerAdapter 来进行自定义的认证配置 
 
 ```
 # 新增 WebSecurityConfig
@@ -77,6 +77,9 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 * 配置文件的用户会失效
 * passwordEncoder 方法定义了 用户密码的加密方式 先使用不加密
 * 通过重写 configure 方法实现了内存用户登录
+
+2. 重新启动，我们来看一下 访问 http://127.0.0.1:9999/hello 使用内存用户 登录 跳转到 /hello 成功。
+
 
 ## 基于数据库用户的认证
 
@@ -212,3 +215,52 @@ public class User implements UserDetails {
     ...
 }
 ```
+
+5. 创建 UserService 实现 UserDetailService 接口
+
+实现接口的 loadUserByUsername 方法，来从数据库中获取用户。
+
+主要代码如下：
+
+```
+@Service
+public class UserService implements UserDetailsService {
+    @Autowired
+    UserMapper userMapper;
+
+    @Override
+    public UserDetails loadUserByUsername(String s) throws UsernameNotFoundException {
+
+        User user = userMapper.loadUserByUsername(s);
+        if (user == null) {
+            throw new UsernameNotFoundException("用户不存在!");
+        }
+        return user;
+    }
+}
+```
+
+6. 最后我们来修改下 WebSecurityConfig 改一下 configure 方法 ，将方法内容 改为如下
+
+```
+@Configuration
+public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+
+    @Autowired
+    UserService userService;
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(10);// 密码强度 10
+    }
+
+    @Override
+    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
+        auth.userDetailsService(userService);
+    }
+}
+```
+
+在上面的方法中 我们增加了1个Bean PasswordEncoder ，来加密密码，更安全。
+
+7. 重新启动，我们来看一下 访问 http://127.0.0.1:9999/hello 使用数据库中的用户 登录 跳转到 /hello 成功。 
