@@ -43,4 +43,10 @@ public class CobraApplication {
 }
 ```
 5. 启动我们来看一下 访问 http://127.0.0.1:9999/hello 会跳转到 /login 页面 这个页面是Security提供的 试一下 默认用户是 user 密码 在启动日志中 随机生成一个 登录后 跳转到 /hello
+```
+# 也可以不使用密码 基于 配置文件实现  在 application.properties 中添加
+spring.security.user.name=root
+spring.security.user.password=123456
+spring.security.user.roles=admin
+```
 
