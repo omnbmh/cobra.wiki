@@ -81,3 +81,59 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 ## 基于数据库用户的认证
 
 真实的项目中用户是会增长的，也有状态，通过配置文件 或者 内存设置肯定不可以，接下来我们来基于mysql库实现认证。
+
+数据库表结构截图
+
+1. 来看一下maven依赖
+```
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.mybatis.spring.boot</groupId>
+    <artifactId>mybatis-spring-boot-starter</artifactId>
+    <version>1.3.2</version>
+</dependency>
+<dependency>
+    <groupId>com.alibaba</groupId>
+    <artifactId>druid</artifactId>
+    <version>1.1.10</version>
+</dependency>
+<dependency>
+    <groupId>mysql</groupId>
+    <artifactId>mysql-connector-java</artifactId>
+</dependency>
+```
+2. 在配置文件中 application.properties 加上 mysql 的 配置
+```
+spring.datasource.type=com.alibaba.druid.pool.DruidDataSource
+spring.datasource.url=jdbc:mysql://127.0.0.1:3306/cobra
+spring.datasource.username=cobra
+spring.datasource.password=123456
+```
+3. 先把数据库建出来 并生成 mybatis 的  entity mapper。
+
+由于我把 mapper 文件，生成在 src/main/resources 目录 需要在配置文件中  application.properties 添加 mybatis mapper 的位置
+
+```
+mybatis.mapper-locations=classpath:mapping/*.xml
+```
+
+4. 修改 User 实体，实现 UserDetails 接口
+
+重写以下 7 个方法
+
+| 方法名 | 解释|
+| --- | --- |
+| getAuthorities | 获取当前用户的角色权限信息 |
+| getPassword | 获取当前用户密码 |
+| getUsername | 获取当前用户名 |
+| isAccountNonExpired | 当前用户是否过期 |
+| isAccountNonLocked | 当前用户是否锁定 |
+| isCredentialsNonExpired | 当前用户密码是否过期 |
+| isEnabled | 当前用户是否启用 |
