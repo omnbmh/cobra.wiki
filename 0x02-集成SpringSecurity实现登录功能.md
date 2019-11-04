@@ -50,3 +50,34 @@ spring.security.user.password=123456
 spring.security.user.roles=admin
 ```
 
+## 基于内存用户的认证
+
+可以继承 WebSecurityConfigurerAdapter 来进行自定义的认证配置 
+
+```
+# 新增 WebSecurityConfig
+@Configuration
+public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return NoOpPasswordEncoder.getInstance();
+    }
+
+    @Override
+    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
+        auth.inMemoryAuthentication()
+                .withUser("admin").password("123456").roles("admin", "user")
+                .and()
+                .withUser("testuser").password("123456").roles("user");
+    }
+}
+```
+* 新增了 admin testuser 两个用户
+* 配置文件的用户会失效
+* passwordEncoder 方法定义了 用户密码的加密方式 先使用不加密
+* 通过重写 configure 方法实现了内存用户登录
+
+## 基于数据库用户的认证
+
+真实的项目中用户是会增长的，也有状态，通过配置文件 或者 内存设置肯定不可以，接下来我们来基于mysql库实现认证。
