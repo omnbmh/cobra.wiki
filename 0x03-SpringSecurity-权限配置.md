@@ -96,4 +96,56 @@ public class UserService implements UserDetailsService {
 
 来解释下 用户有 admin 角色 可以访问 /admin/** 的路径 有 user 角色 可以访问 /user/** 的路径 ，anyRequest().authenticated() 其他的路径 登录后 均可访问。
 
-使用默认的login页面                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+使用默认的login页面
+
+## 动态权限分配 
+
+在一些情况下 我们的路径可能不是固定的 需要动态来调整权限分配      
+
+需要用到两张表 sys_api sys_api_role
+
+1. 创建数据库表 并初始化数据  并生成 mapper entity 
+2. 需要自定义 FilterInvocationSecurityMetadataSource 接口的默认实现类 是 DefaultFilterInvocationSecurityMetadataSource 可以参考一下 实现自己的类
+
+主要实现接口中 getAttributes 方法 来判断一个接口请求进来需要哪些角色可以访问
+
+```
+@Configuration
+public class CobraFilterInvocationSecurityMetadataSource implements FilterInvocationSecurityMetadataSource {
+    AntPathMatcher antPathMatcher = new AntPathMatcher();
+
+    @Autowired
+    ApiService apiService;
+
+    @Override
+    public Collection<ConfigAttribute> getAttributes(Object o) throws IllegalArgumentException {
+        String requestUrl = ((FilterInvocation) o).getRequestUrl();
+        List<Api> apis = apiService.apiList();
+        for (Api api : apis) {
+            List<Role> roles = apiService.apiRoles(api.getNo());
+            if (antPathMatcher.match(api.getPattern(), requestUrl) && roles.size() > 0) {
+                String[] roleArr = new String[roles.size()];
+                for (int i = 0; i < roles.size(); i++) {
+                    roleArr[i] = roles.get(i).getName();
+                }
+                return SecurityConfig.createList(roleArr);
+            }
+        }
+        return SecurityConfig.createList("ROLE_LOGIN");
+    }
+
+    @Override
+    public Collection<ConfigAttribute> getAllConfigAttributes() {
+        return null;
+    }
+
+    @Override
+    public boolean supports(Class<?> aClass) {
+        return FilterInvocation.class.isAssignableFrom(aClass);
+    }
+}
+```
+
+3. 需要自定义 AccessDecisionManager 的 decide 方法 来判断当前角色是否有权限
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
