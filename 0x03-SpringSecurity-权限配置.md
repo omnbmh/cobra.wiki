@@ -148,4 +148,36 @@ public class CobraFilterInvocationSecurityMetadataSource implements FilterInvoca
 
 3. 需要自定义 AccessDecisionManager 的 decide 方法 来判断当前角色是否有权限
 
+主要代码如下
+
+```
+@Configuration
+public class CobraAccessDecisionManager implements AccessDecisionManager {
+    @Override
+    public void decide(Authentication authentication, Object o, Collection<ConfigAttribute> collection) throws AccessDeniedException, InsufficientAuthenticationException {
+        Collection<? extends GrantedAuthority> auths = authentication.getAuthorities();
+        for (ConfigAttribute ca : collection) {
+            if ("ROLE_LOGIN".equals(ca.getAttribute()) && authentication instanceof UsernamePasswordAuthenticationToken) {
+                return;
+            }
+            for (GrantedAuthority ga : auths) {
+                if (ca.getAttribute().equals(ga.getAuthority())) {
+                    return;
+                }
+            }
+        }
+        throw new AccessDeniedException("权限不足");
+    }
+
+    @Override
+    public boolean supports(ConfigAttribute configAttribute) {
+        return true;
+    }
+
+    @Override
+    public boolean supports(Class<?> aClass) {
+        return true;
+    }
+}
+```
                                                                                                                                                                                                                                                                                                                                                                                                                                                                     
